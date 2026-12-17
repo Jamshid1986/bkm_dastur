@@ -394,10 +394,21 @@ def control_dastur_detail(request, id):
     persons = Person.objects.filter(available=True, company=dastur.company).order_by("title")
     companies=Company.objects.filter(available=True)
     branches = Branch.objects.all()
-    current_users = []
-    for i in DPL.objects.filter(dastur=dastur):
+
+    # Dasturga kiritilgan personallarni alifbo bo'yicha saralash
+    dpl_list = DPL.objects.filter(dastur=dastur).select_related('person').order_by(Lower('person__title'))
+    current_users = [i.person.id for i in dpl_list]
+    
+        for i in DPL.objects.filter(dastur=dastur):
         current_users.append(i.person.id)
-    data = {'dastur':dastur, 'persons':persons, 'companies':companies, 'current_users':current_users, "branches":branches}
+    data = {
+        'dastur':dastur, 
+        'persons':persons, 
+        'companies':companies, 
+        'current_users':current_users, 
+        "branches":branches,
+        'dpl_list': dpl_list,  # Yangi o'zgaruvchi
+    }
     return render(request, "control/dastur_detail.html", context=data)
 
 
