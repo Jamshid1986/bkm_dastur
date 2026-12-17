@@ -391,7 +391,7 @@ def control_dastur(request):
 @login_required(login_url="login_index")
 def control_dastur_detail(request, id):
     dastur = Dastur.objects.get(id=id)
-    persons = Person.objects.filter(available=True, company=dastur.company)
+    persons = Person.objects.filter(available=True, company=dastur.company).order_by("title")
     companies=Company.objects.filter(available=True)
     branches = Branch.objects.all()
     current_users = []
